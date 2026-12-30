@@ -75,7 +75,7 @@ tensor_from_storage :: proc(
         return {}, false
     }
 
-    if len(shape) <= core.MAX_RANK {
+    if len(shape) > core.MAX_RANK {
         fmt.println("Mou! Have you ever thought about 'less is more'?") // OH MY GOSH... HOW MANY DIMENSIONS DO YOU NEED!?
         return {}, false
     }
