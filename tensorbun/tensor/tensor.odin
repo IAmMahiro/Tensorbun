@@ -10,6 +10,8 @@ package tensor
 import "core:fmt"
 import core ".."
 
+
+// Yeah... I kow that you can do shape {2, 3, 0} and that would be rank 3 and not rank 2... who do you think would be responsible for that???
 tensor_from_storage :: proc(
     storage: ^Storage,
     shape: []int,
@@ -73,9 +75,14 @@ tensor_from_storage :: proc(
         return {}, false
     }
 
+    if len(shape) <= core.MAX_RANK {
+        fmt.println("Mou! Have you ever thought about 'less is more'?") // OH MY GOSH... HOW MANY DIMENSIONS DO YOU NEED!?
+        return {}, false
+    }
+
     sh: [core.MAX_RANK]int
 
-    copy(sh[:], shape) // despite all that copy is heaven's gift
+    copy(sh[:], shape) // despite all that copy is heaven's gift, and yeah.... I think I forgot checking for len(shape) <= core.MAX_RANK
 
     tensor := Tensor {
         data = storage, // I just adore that Buffer is a rawptr
