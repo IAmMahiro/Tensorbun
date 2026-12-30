@@ -1,4 +1,4 @@
-That's tensor bun. Simple, unserious project I am currently working on.
+That's tensorbun 🐇. Simple, unserious project I am currently working on.
 Not and will not be ready for prod any time soon, use and look inside on your own risk.
 
 for wgpu support follow instructions in tensorbun/wgpu_bindings/doc.odin
