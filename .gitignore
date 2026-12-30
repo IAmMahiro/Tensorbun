@@ -1,0 +1,7 @@
+.devenv
+devenv.nix
+devenv.yaml
+devenv.lock
+tensorbun/wgpu_bindings/lib/*
+ols.json
+.directory
