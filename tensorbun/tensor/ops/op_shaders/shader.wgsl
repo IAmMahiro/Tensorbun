@@ -7,5 +7,5 @@
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if (id.x >= arrayLength(&A)) {return;}
     var i = id.x;
-    C[i] = A[i] + B[i] * B[i];  
+    C[i] = A[i] + B[i];  
 }

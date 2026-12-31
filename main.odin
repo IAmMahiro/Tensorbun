@@ -1,6 +1,7 @@
 package example
 
 import "tensorbun/tensor"
+import "tensorbun/tensor/ops"
 import "core:fmt"
 
 
@@ -28,4 +29,14 @@ main :: proc() {
     defer tensor.release_tensor(&t)
 
     fmt.println(t)
+
+
+    sh, r, ok := ops.broadcast_shape(
+        {2, 2}, 
+        {1, 1, 2}
+    )
+
+    fmt.println(sh)
+
+    fmt.println(ops.broadcast_strides({2, 2}, {2, 1}, sh[:r]))
 }
