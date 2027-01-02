@@ -22,22 +22,26 @@ resolve_axis :: proc(dim, stride: int, s: Axis_Slice) -> (offset_delta, new_len,
     step := s.step
     if step == 0 { step = 1 }
 
-    start := 0
-    if v, has := s.start.?; has { start = v } // HOW IS THAT VALID CODE!?
-    end := dim
-    if v, has := s.end.?; has { end = v } // honestly that's dark magic i will never use again probably.
+    start, has_start := s.start.? // HOW IS THAT VALID CODE!?
+    end, has_end := s.end.? // honestly that's dark magic i will never use again probably.
 
-    if start < 0 { start += dim }
-    if end < 0 { end += dim }
+    // negative indices count from the end, python does the same, i did not invent this
+    if has_start && start < 0 { start += dim }
+    if has_end && end < 0 { end += dim }
+
+    if !has_start { start = step > 0 ? 0 : dim - 1 }
+    if !has_end { end = step > 0 ? dim : -1 }
 
     // that next thing was a very complex math thing to copy from llm
+    // P.S. the llm was WRONG, the +1 made every length off by one, and then some.
 
     if step > 0 {
         if start < 0 { start = 0 }
         if start > dim { start = dim }
         if end < start { end = start }
         if end > dim {end = dim}
-        new_len := (end - start + step + 1) / step
+        // ceil division
+        new_len = (end - start + step - 1) / step
     } else {
         if start >= dim { start = dim - 1 }
         if start < 0    { start = -1 }
@@ -50,7 +54,10 @@ resolve_axis :: proc(dim, stride: int, s: Axis_Slice) -> (offset_delta, new_len,
 
     if new_len < 0 { new_len = 0 }
 
-    offset_delta = start * stride
+    off_start := start
+    if off_start < 0 { off_start = 0 }
+
+    offset_delta = off_start * stride
     new_stride   = stride * step
     ok = true
     return
@@ -110,6 +117,7 @@ tensor_slice :: proc(tensor: ^t.Tensor, spec: []Axis_Slice) -> (out: t.Tensor, o
     out.shape          = new_shape
     out.strides        = new_strides
     out.rank           = tensor.rank
+    out.dtype          = tensor.dtype
 
     return out, true
 }

@@ -2,6 +2,7 @@ package example
 
 import "tensorbun/tensor"
 import "tensorbun/tensor/ops"
+import "tensorbun/tensor/sugar"
 import "core:fmt"
 
 
@@ -28,16 +29,23 @@ main :: proc() {
 
     fmt.println(t)
 
-    // sh, r, ok := ops.broadcast_shape(
-    //     {2, 2}, 
-    //     {1, 1, 2}
-    // )
-
-    // fmt.println(sh)
-
-    // fmt.println(ops.broadcast_strides({2, 2}, {2, 1}, sh[:r]))
-
     t2, t2ok := ops.tensor_slice(&t, {ops.slice_index(1)})
     defer tensor.release_tensor(&t2)
     fmt.println(t2)
+
+    val, ok := tensor.tensor_get_element(&t, 3, f32)
+
+    if ok {
+        fmt.printfln("element 3 is %v", val)
+    }
+
+    neg_val, neg_ok := tensor.tensor_get_element(&t, -1, f32)
+
+    if neg_ok {
+        fmt.printfln("element -1 is %v", neg_val)
+    }
+
+    fmt.println(sugar.print_tensor(&t))
+    fmt.println(sugar.print_tensor(&t2))
+    fmt.println(sugar.print_tensor(&t, {precision = 1, scientific = true}))
 }

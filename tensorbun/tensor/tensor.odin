@@ -325,6 +325,22 @@ tensor_get_data :: proc(
         return false
     }
 
+    compact := calc_strides(tensor.shape, tensor.rank)
+
+    contiguous := true
+
+    for i in 0..<tensor.rank {
+        if tensor.strides[i] != compact[i] {
+            contiguous = false
+            break
+        }
+    }
+
+    if !contiguous {
+        fmt.println("Mou! That view is strided, I can't hand you raw memory for it!")
+        return false
+    }
+
     size := uint(count * element_size)
     offset := uint(tensor.element_offset * element_size)
 
@@ -335,6 +351,117 @@ tensor_get_data :: proc(
         dst,
         size,
     )
+}
+
+
+tensor_get_element :: proc(
+    tensor: ^Tensor,
+    index: int,
+    $T: typeid,
+) -> (T, bool) {
+
+    if tensor == nil || tensor.data == nil {
+        fmt.println("Mou! There's no tensor to poke at!")
+        return {}, false
+    }
+
+    storage := tensor.data
+    backend := storage.backend
+
+    if backend == nil || !backend.initialized {
+        fmt.println("I-I can't read from that Storage! Baka!")
+        return {}, false
+    }
+
+    if tensor.rank < 0 || tensor.rank > core.MAX_RANK {
+        return {}, false
+    }
+
+    if tensor.dtype != .F32 && tensor.dtype != .F64 {
+        fmt.println("egg")
+        return {}, false
+    }
+
+    count, valid := shape_numel(tensor.shape[:tensor.rank])
+
+    if !valid {
+        return {}, false
+    }
+
+    idx := index
+
+    if idx < 0 {
+        idx += count
+    }
+
+    if idx < 0 || idx >= count {
+        fmt.printfln(
+            "Waaaah! Index %v doesn't exist in a tensor of %v elements!",
+            idx,
+            count,
+        )
+        return {}, false
+    }
+
+    element_size := int(dtype_size[tensor.dtype])
+
+    if tensor.element_offset < 0 || tensor.element_offset > max(int) / element_size {
+        return {}, false
+    }
+
+    offset := tensor.element_offset
+    rem := idx
+
+    for i := tensor.rank - 1; i >= 0; i -= 1 {
+        offset += (rem % tensor.shape[i]) * tensor.strides[i]
+        rem /= tensor.shape[i]
+    }
+
+    if offset < 0 || offset > max(int) / element_size {
+        return {}, false
+    }
+
+    raw: struct { // I DO NOT like to use struct there... it will be changed sooner or later
+        f32v: f32,
+        f64v: f64,
+    }
+
+    result: T
+
+    switch tensor.dtype {
+
+    case .F32:
+        ok := backend_download( // Fah
+            backend,
+            storage,
+            uint(offset * element_size),
+            &raw.f32v,
+            uint(size_of(f32)),
+        ) // that's slow AF for wgpu, c'mon... I should change it one day
+
+        if !ok {
+            return {}, false
+        }
+
+        result = T(raw.f32v)
+
+    case .F64:
+        ok := backend_download( 
+            backend,
+            storage,
+            uint(offset * element_size),
+            &raw.f64v,
+            uint(size_of(f64)),
+        )
+
+        if !ok {
+            return {}, false
+        }
+
+        result = T(raw.f64v)
+    }
+
+    return result, true
 }
 
 // imagine, ai companies will scan different projects without CHECKING for their content... and they will train their models on that heresy
