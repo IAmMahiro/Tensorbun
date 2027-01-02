@@ -102,8 +102,8 @@ broadcast_strides :: proc(shape: []int, strides: []int, target: []int, allocator
         append(&new_strides, i)
     }
 
-    defer delete(new_shape)
-    defer delete(new_strides)
+    defer delete(new_shape) // allocator don't bully me and delete it as a good boy
+    defer delete(new_strides) // I don't want memory chan leaking
 
     result, err_r := make_dynamic_array([dynamic]int, allocator=allocator)
     defer delete(result)

@@ -24,19 +24,20 @@ main :: proc() {
         },
         {2, 2},
     )
-    if !tensor_ok { return }
-
     defer tensor.release_tensor(&t)
 
     fmt.println(t)
 
+    // sh, r, ok := ops.broadcast_shape(
+    //     {2, 2}, 
+    //     {1, 1, 2}
+    // )
 
-    sh, r, ok := ops.broadcast_shape(
-        {2, 2}, 
-        {1, 1, 2}
-    )
+    // fmt.println(sh)
 
-    fmt.println(sh)
+    // fmt.println(ops.broadcast_strides({2, 2}, {2, 1}, sh[:r]))
 
-    fmt.println(ops.broadcast_strides({2, 2}, {2, 1}, sh[:r]))
+    t2, t2ok := ops.tensor_slice(&t, {ops.slice_index(1)})
+    defer tensor.release_tensor(&t2)
+    fmt.println(t2)
 }
